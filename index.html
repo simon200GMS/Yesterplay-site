@@ -197,6 +197,14 @@ nav.scrolled{border-bottom-color:#eee}
 .cform textarea{min-height:130px;resize:vertical}
 .form-note{font-size:.9rem;color:#555}
 
+/* form status messages, and the hidden spam trap field in both forms */
+.form-msg{font-weight:700;font-size:1.05rem;color:#1B6B3A}
+.form-msg:not(:empty){margin-top:1rem}
+.form-msg.error{color:var(--coral-text)}
+.news .form-msg{color:var(--citron)}
+.news .form-msg.error{color:var(--white)}
+form input[name="_honey"]{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);visibility:hidden;pointer-events:none}
+
 /* ── FOOTER (purple deep panel) ── */
 footer{background:var(--purple);color:var(--white);padding:70px 0 0}
 .f-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr;gap:2.4rem}
@@ -207,6 +215,7 @@ footer ul{list-style:none;display:grid;gap:.45rem}
 footer a{text-decoration:none}
 footer a:hover{text-decoration:underline}
 .f-bottom{margin-top:56px;padding-top:22px;padding-bottom:22px;border-top:1px solid rgba(255,255,255,.25);font-size:.92rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.f-legal{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem}
 
 /* ── SOCIAL LINKS (round buttons, same shape as the cart button) ── */
 .social{list-style:none;display:flex;flex-wrap:wrap;gap:.75rem}
@@ -581,7 +590,7 @@ button,a{-webkit-tap-highlight-color:transparent}
         <div><h3>Talk to Us</h3><p>Questions, samples or a quote. We’ll get back to you.</p></div><span class="arrow">→</span>
       </a>
       <a class="buy-card buy-card-dl" href="assets/Yesterplay-Catalog.pdf" download="Yesterplay-Catalog.pdf">
-        <div><h3>Download Catalog</h3><p>The full 2026 collection, 9 pages (PDF, 2 MB).</p></div><span class="arrow">↓</span>
+        <div><h3>Download Catalog</h3><p>The full 2027 collection, 10 pages (PDF, 2 MB).</p></div><span class="arrow">↓</span>
       </a>
     </div>
   </div>
@@ -594,14 +603,13 @@ button,a{-webkit-tap-highlight-color:transparent}
     <span class="label">Get Our Newsletter</span>
     <h2>Back to the Future</h2>
     <p>Be the first to hear about our newest retro-modern toys, games, and ideas.</p>
-    <!-- Posts to Shopify's built-in newsletter signup (customer list, tagged "newsletter") -->
-    <form class="nl-form" method="post" action="https://shop.yesterplay.com/contact#contact_form" accept-charset="UTF-8" target="_blank" onsubmit="nlDone(this)">
-      <input type="hidden" name="form_type" value="customer">
-      <input type="hidden" name="utf8" value="✓">
-      <input type="hidden" name="contact[tags]" value="newsletter">
-      <input type="email" name="contact[email]" placeholder="Your email address" aria-label="Your email address" required>
+    <!-- Sent in the background to play@yesterplay.com through FormSubmit (see sendForm below) -->
+    <form class="nl-form" id="nlForm" method="post">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="email" name="email" placeholder="Your email address" aria-label="Your email address" required>
       <button type="submit" class="btn btn-coral" id="nlBtn">Subscribe</button>
     </form>
+    <div class="form-msg" id="nlMsg" role="status" aria-live="polite"></div>
   </div>
 </section>
 
@@ -625,15 +633,17 @@ button,a{-webkit-tap-highlight-color:transparent}
         </ul>
       </div>
     </div>
-    <!-- Posts to Shopify's built-in contact form (emails the store's sender address) -->
-    <form class="cform reveal" method="post" action="https://shop.yesterplay.com/contact#contact_form" accept-charset="UTF-8" target="_blank">
-      <input type="hidden" name="form_type" value="contact">
-      <input type="hidden" name="utf8" value="✓">
-      <div><label for="cf-name">Full Name*</label><input id="cf-name" name="contact[name]" autocomplete="name" required></div>
-      <div><label for="cf-phone">Phone Number*</label><input id="cf-phone" name="contact[phone]" type="tel" autocomplete="tel" required></div>
-      <div class="full"><label for="cf-email">Email Address*</label><input id="cf-email" name="contact[email]" type="email" autocomplete="email" required></div>
-      <div class="full"><label for="cf-msg">Your Message</label><textarea id="cf-msg" name="contact[body]"></textarea></div>
-      <div class="full"><button type="submit" class="btn btn-coral">Submit →</button></div>
+    <!-- Sent in the background to play@yesterplay.com through FormSubmit (see sendForm below) -->
+    <form class="cform reveal" id="contactForm" method="post">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div><label for="cf-name">Full Name*</label><input id="cf-name" name="name" autocomplete="name" required></div>
+      <div><label for="cf-phone">Phone Number</label><input id="cf-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div class="full"><label for="cf-email">Email Address*</label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="full"><label for="cf-msg">Your Message*</label><textarea id="cf-msg" name="message" required></textarea></div>
+      <div class="full">
+        <button type="submit" class="btn btn-coral">Submit →</button>
+        <div class="form-msg" id="cfMsg" role="status" aria-live="polite"></div>
+      </div>
     </form>
   </div>
 </section>
@@ -683,6 +693,11 @@ button,a{-webkit-tap-highlight-color:transparent}
   </div>
   <div class="wrap f-bottom">
     <span>© 2026 Yesterplay • All Rights Reserved</span>
+    <span class="f-legal">
+      <a href="/policies.html#shipping">Shipping Policy</a>
+      <a href="/policies.html#returns">Return &amp; Refund Policy</a>
+      <a href="/policies.html#privacy">Privacy Policy</a>
+    </span>
     <span>Mind Their Future</span>
   </div>
 </footer>
@@ -731,11 +746,42 @@ function ask(name) {
   setTimeout(() => document.getElementById('cf-name').focus({ preventScroll: true }), 600);
 }
 
-function nlDone(form) {
-  const btn = document.getElementById('nlBtn');
-  setTimeout(() => { btn.textContent = '✓ Subscribed'; form.reset(); }, 50);
-  setTimeout(() => { btn.textContent = 'Subscribe'; }, 4000);
+/* Contact and newsletter forms: emailed to us through FormSubmit without leaving the page */
+const FORM_API = 'https://formsubmit.co/ajax/play@yesterplay.com';
+const FORM_ERROR = 'Sorry, something went wrong. Please try again, or email us at play@yesterplay.com.';
+function sendForm(formId, msgId, thanks, buildFields) {
+  const form = document.getElementById(formId), msg = document.getElementById(msgId);
+  const btn = form.querySelector('button[type="submit"]');
+  const show = (text, isError) => { msg.classList.toggle('error', isError); msg.textContent = text; };
+  form.addEventListener('submit', async e => { // fires only once the browser's own validation has passed
+    e.preventDefault();
+    if (btn.disabled) return;
+    show('', false);
+    const data = Object.fromEntries(new FormData(form));
+    if (data._honey) return show(FORM_ERROR, true); // spam trap filled: nothing is sent
+    btn.disabled = true;
+    try {
+      const res = await fetch(FORM_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ ...buildFields(data), _captcha: 'false', _template: 'table' })
+      });
+      if (!res.ok) throw new Error('FormSubmit HTTP ' + res.status);
+      const json = await res.json();
+      if (json.success !== true && json.success !== 'true') throw new Error('FormSubmit: ' + json.message);
+      form.reset();
+      show(thanks, false);
+    } catch (err) {
+      console.warn(err);
+      show(FORM_ERROR, true);
+    } finally { btn.disabled = false; }
+  });
 }
+sendForm('contactForm', 'cfMsg', "Thank you! Your message has been sent. We'll get back to you soon.", d => ({
+  name: d.name, email: d.email, phone: d.phone, message: d.message,
+  _subject: 'New contact message from yesterplay.com', _replyto: d.email
+}));
+sendForm('nlForm', 'nlMsg', 'Thank you for subscribing!', d => ({ email: d.email, _subject: 'New newsletter signup' }));
 
 /* scroll reveal */
 const obs = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } }), { threshold: 0.12 });

@@ -203,7 +203,7 @@ nav.scrolled{border-bottom-color:#eee}
 .form-msg.error{color:var(--coral-text)}
 .news .form-msg{color:var(--citron)}
 .news .form-msg.error{color:var(--white)}
-form input[name="_honey"]{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);visibility:hidden;pointer-events:none}
+form input[name="botcheck"]{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);visibility:hidden;pointer-events:none}
 
 /* ── FOOTER (purple deep panel) ── */
 footer{background:var(--purple);color:var(--white);padding:70px 0 0}
@@ -603,9 +603,9 @@ button,a{-webkit-tap-highlight-color:transparent}
     <span class="label">Get Our Newsletter</span>
     <h2>Back to the Future</h2>
     <p>Be the first to hear about our newest retro-modern toys, games, and ideas.</p>
-    <!-- Sent in the background to play@yesterplay.com through FormSubmit (see sendForm below) -->
+    <!-- Sent in the background to play@yesterplay.com through Web3Forms (see sendForm below) -->
     <form class="nl-form" id="nlForm" method="post">
-      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="email" name="email" placeholder="Your email address" aria-label="Your email address" required>
       <button type="submit" class="btn btn-coral" id="nlBtn">Subscribe</button>
     </form>
@@ -633,9 +633,9 @@ button,a{-webkit-tap-highlight-color:transparent}
         </ul>
       </div>
     </div>
-    <!-- Sent in the background to play@yesterplay.com through FormSubmit (see sendForm below) -->
+    <!-- Sent in the background to play@yesterplay.com through Web3Forms (see sendForm below) -->
     <form class="cform reveal" id="contactForm" method="post">
-      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div><label for="cf-name">Full Name*</label><input id="cf-name" name="name" autocomplete="name" required></div>
       <div><label for="cf-phone">Phone Number</label><input id="cf-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="full"><label for="cf-email">Email Address*</label><input id="cf-email" name="email" type="email" autocomplete="email" required></div>
@@ -746,8 +746,9 @@ function ask(name) {
   setTimeout(() => document.getElementById('cf-name').focus({ preventScroll: true }), 600);
 }
 
-/* Contact and newsletter forms: emailed to us through FormSubmit without leaving the page */
-const FORM_API = 'https://formsubmit.co/ajax/play@yesterplay.com';
+/* Contact and newsletter forms: emailed to us through Web3Forms without leaving the page */
+const FORM_API = 'https://api.web3forms.com/submit';
+const FORM_KEY = '81110015-e2cb-4960-883c-cb00b372b557'; // public access key, safe in the browser
 const FORM_ERROR = 'Sorry, something went wrong. Please try again, or email us at play@yesterplay.com.';
 function sendForm(formId, msgId, thanks, buildFields) {
   const form = document.getElementById(formId), msg = document.getElementById(msgId);
@@ -758,17 +759,19 @@ function sendForm(formId, msgId, thanks, buildFields) {
     if (btn.disabled) return;
     show('', false);
     const data = Object.fromEntries(new FormData(form));
-    if (data._honey) return show(FORM_ERROR, true); // spam trap filled: nothing is sent
     btn.disabled = true;
     try {
       const res = await fetch(FORM_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ ...buildFields(data), _captcha: 'false', _template: 'table' })
+        body: JSON.stringify({
+          access_key: FORM_KEY, from_name: 'Yesterplay Website', replyto: data.email, ...buildFields(data),
+          botcheck: form.elements.botcheck.checked // spam trap: Web3Forms rejects the message if ticked
+        })
       });
-      if (!res.ok) throw new Error('FormSubmit HTTP ' + res.status);
+      if (!res.ok) throw new Error('Web3Forms HTTP ' + res.status);
       const json = await res.json();
-      if (json.success !== true && json.success !== 'true') throw new Error('FormSubmit: ' + json.message);
+      if (json.success !== true) throw new Error('Web3Forms: ' + json.message);
       form.reset();
       show(thanks, false);
     } catch (err) {
@@ -779,9 +782,9 @@ function sendForm(formId, msgId, thanks, buildFields) {
 }
 sendForm('contactForm', 'cfMsg', "Thank you! Your message has been sent. We'll get back to you soon.", d => ({
   name: d.name, email: d.email, phone: d.phone, message: d.message,
-  _subject: 'New contact message from yesterplay.com', _replyto: d.email
+  subject: 'New message from yesterplay.com'
 }));
-sendForm('nlForm', 'nlMsg', 'Thank you for subscribing!', d => ({ email: d.email, _subject: 'New newsletter signup' }));
+sendForm('nlForm', 'nlMsg', 'Thank you for subscribing!', d => ({ email: d.email, subject: 'New newsletter signup – yesterplay.com' }));
 
 /* scroll reveal */
 const obs = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } }), { threshold: 0.12 });

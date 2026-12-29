@@ -323,7 +323,8 @@ async function loadPrices() {
       { ids: Object.values(PRODUCTS).map(p => p.variant) });
     nodes = data.nodes;
   } catch (err) { console.warn(err); }
-  Object.values(PRODUCTS).forEach(p => p.showVariant(nodes.find(v => v && v.id === p.variant)));
+  // showVariant exists only for products shown on this page (none on the policies page)
+  Object.values(PRODUCTS).forEach(p => p.showVariant?.(nodes.find(v => v && v.id === p.variant)));
 }
 
 function confetti(el) {

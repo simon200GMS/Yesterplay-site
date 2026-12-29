@@ -526,9 +526,21 @@ button,a{-webkit-tap-highlight-color:transparent}
         <h3 class="p-name">ABCube</h3>
         <div class="p-skills"><span>Spelling</span><span>Letters</span><span>Memory</span></div>
         <p class="p-desc">A spelling game that glows. Bright letter buttons wrap around the cube, so early readers find, press and spell their way through every round. Big buttons, bold colors and built for small hands.</p>
-        <div class="p-buy">
-          <a class="btn btn-coral" href="#contact" onclick="ask('ABCube')">Contact us →</a>
-          <span class="note">Coming soon for online orders · Bulk &amp; educational pricing available</span>
+        <div class="p-buy" data-product="abcube">
+          <div class="p-order">
+            <div class="price"><b>&nbsp;</b></div>
+            <div class="qty" role="group" aria-label="ABCube quantity">
+              <button class="qb" type="button" data-step="-1" aria-label="Decrease quantity" disabled>−</button>
+              <output aria-live="polite">1</output>
+              <button class="qb" type="button" data-step="1" aria-label="Increase quantity">+</button>
+            </div>
+            <button class="btn btn-coral" type="button" data-add aria-label="Add ABCube to cart">Add to cart</button>
+          </div>
+          <div class="shop-msg" role="status"></div>
+          <div class="p-more">
+            <a class="link-arrow" href="#contact" onclick="ask('ABCube')">Contact us →</a>
+            <span class="note">Bulk &amp; educational pricing available</span>
+          </div>
         </div>
       </div>
     </article>
@@ -734,7 +746,8 @@ const CART_KEY = 'yp_cart_id';
 const PRODUCTS = {
   'tixxo':         { variant: 'gid://shopify/ProductVariant/53364273971499', name: 'Tixxo', img: 'assets/tixxo.webp' },
   'cubit':         { variant: 'gid://shopify/ProductVariant/44313302794539', name: 'Cubit', img: 'assets/cubit.webp' },
-  'intellect-pad': { variant: 'gid://shopify/ProductVariant/53364273512747', name: 'Intellect Pad', img: 'assets/intellect-pad.webp' }
+  'intellect-pad': { variant: 'gid://shopify/ProductVariant/53364273512747', name: 'Intellect Pad', img: 'assets/intellect-pad.webp' },
+  'abcube':        { variant: 'gid://shopify/ProductVariant/68941043171627', name: 'ABCube', img: 'assets/abcube.webp' }
 };
 const CART_FIELDS = `id checkoutUrl totalQuantity
   cost { subtotalAmount { amount currencyCode } }
